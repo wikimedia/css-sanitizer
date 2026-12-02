@@ -1,5 +1,8 @@
 # Release History
 
+## css-sanitizer 6.2.3 (2026-12-02)
+* [build] Bump dependencies
+
 ## css-sanitizer 6.2.2 (2026-10-28)
 * Fix precedence in MatcherFactory::makeFuncNameChecker()
 * Token: Only pass floats to is_finite()
