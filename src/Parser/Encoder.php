@@ -9,8 +9,6 @@ declare( strict_types = 1 );
 namespace Wikimedia\CSS\Parser;
 
 use RuntimeException;
-use UtfNormal\Constants;
-use UtfNormal\Utils;
 
 /**
  * Character set conversion for CSS
@@ -320,13 +318,13 @@ class Encoder {
 	protected static function doConvert( $encoding, $text ) {
 		// Pseudo-encoding that just outputs one replacement character
 		if ( $encoding === 'replacement' ) {
-			return Constants::UTF8_REPLACEMENT;
+			return "\u{FFFD}";
 		}
 
 		// Pseudo-encoding that shifts non-ASCII bytes to the BMP private use area
 		if ( $encoding === 'x-user-defined' ) {
 			return preg_replace_callback( '/[\x80-\xff]/', static function ( $m ) {
-				return Utils::codepointToUtf8( 0xf700 + ord( $m[0] ) );
+				return mb_chr( 0xF700 + ord( $m[0] ) );
 			}, $text );
 		}
 
@@ -335,7 +333,7 @@ class Encoder {
 		// some encodings mbstring doesn't support.
 		if ( in_array( $encoding, mb_list_encodings(), true ) ) {
 			$old = mb_substitute_character();
-			mb_substitute_character( Constants::UNICODE_REPLACEMENT );
+			mb_substitute_character( 0xFFFD );
 			$text = mb_convert_encoding( $text, 'UTF-8', $encoding );
 			mb_substitute_character( $old );
 			return $text;

@@ -10,8 +10,6 @@ namespace Wikimedia\CSS\Parser;
 
 use InvalidArgumentException;
 use UnexpectedValueException;
-use UtfNormal\Constants;
-use UtfNormal\Utils;
 use Wikimedia\CSS\Objects\Token;
 
 /**
@@ -61,7 +59,7 @@ class DataSourceTokenizer implements Tokenizer {
 
 		// Any U+0000 or surrogate code point becomes U+FFFD
 		if ( $char === "\0" || ( $char >= "\u{D800}" && $char <= "\u{DFFF}" ) ) {
-			return Constants::UTF8_REPLACEMENT;
+			return "\u{FFFD}";
 		}
 
 		// Any U+000D, U+000C, or pair of U+000D + U+000A becomes U+000A
@@ -725,14 +723,14 @@ class DataSourceTokenizer implements Tokenizer {
 
 			$num = intval( $num, 16 );
 			if ( $num === 0 || ( $num >= 0xd800 && $num <= 0xdfff ) || $num > 0x10ffff ) {
-				return Constants::UTF8_REPLACEMENT;
+				return "\u{FFFD}";
 			}
-			return Utils::codepointToUtf8( $num );
+			return mb_chr( $num );
 		}
 
 		if ( $this->currentCharacter === DataSource::EOF ) {
 			$this->parseError( 'bad-escape', $position );
-			return Constants::UTF8_REPLACEMENT;
+			return "\u{FFFD}";
 		}
 
 		return $this->currentCharacter;
